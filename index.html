@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Встретимся на выходных?</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      background: #f5f5f7;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 16px;
+      color: #1c1c1e;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 36px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04), 0 2px 6px rgba(0, 0, 0, 0.02);
+      padding: 32px 24px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: transform 0.2s ease;
+      position: relative;
+      overflow: visible;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 32px;
+      color: #1d1d1f;
+      line-height: 1.2;
+    }
+
+    .button-group {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      position: relative;
+    }
+
+    .btn {
+      border: none;
+      background: #ffffff;
+      padding: 16px 32px;
+      border-radius: 60px;
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: #1c1c1e;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+      min-width: 130px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.9);
+      border: 0.5px solid rgba(0, 0, 0, 0.04);
+      user-select: none;
+      touch-action: manipulation;
+      position: relative;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+      background: #e5e5ea;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn--no {
+      background: rgba(245, 245, 247, 0.95);
+      color: #3a3a3c;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform;
+    }
+
+    /* Позиционирование для убегающей кнопки */
+    .btn--no-absolute {
+      position: fixed !important;
+      margin: 0;
+      pointer-events: auto;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      transform: translate(0, 0);
+      transition: left 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                  top 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  transform 0.2s;
+    }
+
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .success-screen h2 {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #1d1d1f;
+    }
+
+    .success-screen p {
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: #3a3a3c;
+      margin-bottom: 24px;
+    }
+
+    .emoji-large {
+      font-size: 4rem;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 24px;
+      color: #007aff;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 500;
+      padding: 12px 20px;
+      border-radius: 40px;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background 0.2s;
+    }
+
+    .back-link:active {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .card { padding: 28px 18px; border-radius: 32px; }
+      h1 { font-size: 1.9rem; margin-bottom: 24px; }
+      .btn { padding: 14px 24px; font-size: 1.2rem; min-width: 120px; }
+      .button-group { gap: 12px; }
+      .success-screen h2 { font-size: 1.8rem; }
+      .success-screen p { font-size: 1.3rem; }
+    }
+
+    @media (max-width: 360px) {
+      .btn { padding: 12px 18px; font-size: 1.1rem; min-width: 110px; }
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid #007aff;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="appCard">
+  <div id="questionScreen">
+    <h1>Встретимся на выходных?</h1>
+    <div class="button-group">
+      <button class="btn btn--yes" id="yesBtn">Да</button>
+      <button class="btn btn--no" id="noBtn">Нет</button>
+    </div>
+  </div>
+
+  <div id="successScreen" class="success-screen">
+    <div class="emoji-large">🌸</div>
+    <h2>Отлично!</h2>
+    <p>Рада, что ты согласился</p>
+    <a href="#" class="back-link" id="resetLink">← Назад к вопросу</a>
+  </div>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    const questionScreen = document.getElementById('questionScreen');
+    const successScreen = document.getElementById('successScreen');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const resetLink = document.getElementById('resetLink');
+    
+    let isMoving = false;
+    let moveTimeout = null;
+    let animationFrame = null;
+
+    // Константы ограничений
+    const MAX_MOVE_DISTANCE_CM = 5;
+    const PIXELS_PER_CM = 37.8; // примерное соотношение (зависит от экрана, но для большинства подходит)
+    const MAX_MOVE_PX = MAX_MOVE_DISTANCE_CM * PIXELS_PER_CM;
+    const MIN_MOVE_PX = 40; // минимальное смещение, чтобы было заметно
+    
+    // Сохраняем исходную позицию для расчета ограничений
+    let originalRect = null;
+    let isAbsolute = false;
+
+    // Функция для перевода в абсолютное позиционирование с сохранением места
+    function ensureAbsolutePosition() {
+      if (!noBtn.classList.contains('btn--no-absolute')) {
+        const rect = noBtn.getBoundingClientRect();
+        originalRect = rect;
+        
+        noBtn.classList.add('btn--no-absolute');
+        noBtn.style.left = rect.left + 'px';
+        noBtn.style.top = rect.top + 'px';
+        noBtn.style.width = rect.width + 'px';
+        noBtn.style.height = rect.height + 'px';
+        
+        isAbsolute = true;
+      }
+    }
+
+    // Основная функция перемещения с ограничениями
+    function moveNoButton(event) {
+      if (isMoving) return;
+      
+      // Отменяем предыдущие анимации
+      if (moveTimeout) clearTimeout(moveTimeout);
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      
+      isMoving = true;
+      
+      // Убеждаемся, что кнопка в абсолютном режиме
+      ensureAbsolutePosition();
+      
+      // Получаем координаты события
+      let clientX, clientY;
+      if (event.touches) {
+        clientX = event.touches[0].clientX;
+        clientY = event.touches[0].clientY;
+      } else {
+        clientX = event.clientX;
+        clientY = event.clientY;
+      }
+      
+      // Текущее положение кнопки
+      const currentRect = noBtn.getBoundingClientRect();
+      const btnCenterX = currentRect.left + currentRect.width / 2;
+      const btnCenterY = currentRect.top + currentRect.height / 2;
+      
+      // Вектор от кнопки к точке взаимодействия
+      const deltaX = clientX - btnCenterX;
+      const deltaY = clientY - btnCenterY;
+      const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+      
+      // Определяем направление убегания (противоположное от курсора/пальца)
+      let escapeX, escapeY;
+      
+      if (distance < 5) {
+        // Если курсор прямо над кнопкой — случайное направление
+        const angle = Math.random() * Math.PI * 2;
+        escapeX = Math.cos(angle);
+        escapeY = Math.sin(angle);
+      } else {
+        // Убегаем в противоположную сторону
+        escapeX = -deltaX / distance;
+        escapeY = -deltaY / distance;
+      }
+      
+      // Вычисляем дистанцию перемещения (зависит от близости курсора)
+      let moveDistance;
+      if (distance < 150) {
+        // Чем ближе, тем дальше убегаем, но не больше максимума
+        moveDistance = Math.min(MAX_MOVE_PX, MIN_MOVE_PX + (1 - distance / 150) * (MAX_MOVE_PX - MIN_MOVE_PX));
+      } else {
+        moveDistance = MIN_MOVE_PX;
+      }
+      
+      // Добавляем небольшую случайность (±15%)
+      moveDistance *= (0.85 + Math.random() * 0.3);
+      
+      // Целевая позиция
+      let targetX = btnCenterX + escapeX * moveDistance - currentRect.width / 2;
+      let targetY = btnCenterY + escapeY * moveDistance - currentRect.height / 2;
+      
+      // Ограничения границами экрана с отступами
+      const padding = 12;
+      const minX = padding;
+      const minY = padding;
+      const maxX = window.innerWidth - currentRect.width - padding;
+      const maxY = window.innerHeight - currentRect.height - padding;
+      
+      targetX = Math.min(maxX, Math.max(minX, targetX));
+      targetY = Math.min(maxY, Math.max(minY, targetY));
+      
+      // Дополнительное ограничение: не дальше MAX_MOVE_PX от исходной позиции
+      if (originalRect) {
+        const origCenterX = originalRect.left + originalRect.width / 2;
+        const origCenterY = originalRect.top + originalRect.height / 2;
+        const targetCenterX = targetX + currentRect.width / 2;
+        const targetCenterY = targetY + currentRect.height / 2;
+        
+        const distFromOriginal = Math.sqrt(
+          Math.pow(targetCenterX - origCenterX, 2) + 
+          Math.pow(targetCenterY - origCenterY, 2)
+        );
+        
+        if (distFromOriginal > MAX_MOVE_PX) {
+          // Ограничиваем радиусом
+          const angle = Math.atan2(targetCenterY - origCenterY, targetCenterX - origCenterX);
+          const limitedX = origCenterX + Math.cos(angle) * MAX_MOVE_PX;
+          const limitedY = origCenterY + Math.sin(angle) * MAX_MOVE_PX;
+          
+          targetX = limitedX - currentRect.width / 2;
+          targetY = limitedY - currentRect.height / 2;
+          
+          // Повторная проверка границ
+          targetX = Math.min(maxX, Math.max(minX, targetX));
+          targetY = Math.min(maxY, Math.max(minY, targetY));
+        }
+      }
+      
+      // Применяем новую позицию с плавной анимацией через requestAnimationFrame
+      animationFrame = requestAnimationFrame(() => {
+        noBtn.style.left = Math.round(targetX) + 'px';
+        noBtn.style.top = Math.round(targetY) + 'px';
+        
+        // Добавляем легкий поворот для игривости
+        const rotateAngle = (Math.random() - 0.5) * 4;
+        noBtn.style.transform = `rotate(${rotateAngle}deg)`;
+        
+        animationFrame = null;
+      });
+      
+      // Сбрасываем флаг через небольшую задержку
+      moveTimeout = setTimeout(() => {
+        isMoving = false;
+        moveTimeout = null;
+        
+        // Возвращаем прямой угол через секунду
+        setTimeout(() => {
+          if (noBtn.classList.contains('btn--no-absolute')) {
+            noBtn.style.transform = 'rotate(0deg)';
+          }
+        }, 200);
+      }, 200);
+    }
+
+    // Обработчики событий
+    noBtn.addEventListener('mouseenter', (e) => {
+      moveNoButton(e);
+    });
+    
+    // Для плавности при движении мыши над кнопкой
+    noBtn.addEventListener('mousemove', (e) => {
+      if (!isMoving) {
+        moveNoButton(e);
+      }
+    });
+    
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton(e);
+    }, { passive: false });
+    
+    noBtn.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (!isMoving) {
+        moveNoButton(e);
+      }
+    }, { passive: false });
+    
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      moveNoButton(e);
+    });
+    
+    noBtn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+    });
+    
+    noBtn.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+    });
+
+    // Кнопка "Да"
+    yesBtn.addEventListener('click', (e) => {
+      questionScreen.style.display = 'none';
+      successScreen.style.display = 'block';
+      
+      // Сбрасываем позицию кнопки "Нет"
+      if (noBtn.classList.contains('btn--no-absolute')) {
+        noBtn.classList.remove('btn--no-absolute');
+        noBtn.style.left = '';
+        noBtn.style.top = '';
+        noBtn.style.width = '';
+        noBtn.style.height = '';
+        noBtn.style.transform = '';
+        isAbsolute = false;
+        originalRect = null;
+      }
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Сброс
+    function resetToQuestion() {
+      questionScreen.style.display = 'block';
+      successScreen.style.display = 'none';
+      
+      if (noBtn.classList.contains('btn--no-absolute')) {
+        noBtn.classList.remove('btn--no-absolute');
+        noBtn.style.left = '';
+        noBtn.style.top = '';
+        noBtn.style.width = '';
+        noBtn.style.height = '';
+        noBtn.style.transform = '';
+        isAbsolute = false;
+        originalRect = null;
+      }
+      
+      isMoving = false;
+      if (moveTimeout) {
+        clearTimeout(moveTimeout);
+        moveTimeout = null;
+      }
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      }
+    }
+
+    resetLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      resetToQuestion();
+    });
+
+    // Корректировка при ресайзе
+    window.addEventListener('resize', () => {
+      if (noBtn.classList.contains('btn--no-absolute')) {
+        const rect = noBtn.getBoundingClientRect();
+        const padding = 12;
+        const maxX = window.innerWidth - rect.width - padding;
+        const maxY = window.innerHeight - rect.height - padding;
+        
+        let left = parseFloat(noBtn.style.left) || 0;
+        let top = parseFloat(noBtn.style.top) || 0;
+        
+        left = Math.min(maxX, Math.max(padding, left));
+        top = Math.min(maxY, Math.max(padding, top));
+        
+        noBtn.style.left = left + 'px';
+        noBtn.style.top = top + 'px';
+      }
+    });
+
+    // Блокировка двойного тапа
+    [yesBtn, noBtn].forEach(btn => {
+      btn.addEventListener('touchstart', (e) => {
+        if (btn === noBtn) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+    });
+
+    // Инициализация
+    if (successScreen.style.display === 'block') {
+      resetToQuestion();
+    }
+
+    // Сохраняем исходный размер кнопки
+    const initialRect = noBtn.getBoundingClientRect();
+    noBtn.style.width = initialRect.width + 'px';
+    noBtn.style.height = initialRect.height + 'px';
+  })();
+</script>
+</body>
+</html>
